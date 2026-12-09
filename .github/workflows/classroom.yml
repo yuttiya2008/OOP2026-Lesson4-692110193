@@ -1,0 +1,83 @@
+name: Task Checklist
+on: [push, workflow_dispatch, repository_dispatch]
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: chmod +x scripts/*.sh
+
+      - name: Task 1 model package
+        id: model
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 1 model package
+          command: ./scripts/run-test.sh ModelTest src/com/campus/shop/model/Product.java src/com/campus/shop/model
+          timeout: 2
+          max-score: 1
+
+      - name: Task 2 public
+        id: public
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 2 public
+          command: ./scripts/run-test.sh PublicTest src/com/campus/shop/model/Product.java src/com/campus/shop/model
+          timeout: 2
+          max-score: 1
+
+      - name: Task 3 util package
+        id: util
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 3 util package
+          command: ./scripts/run-test.sh UtilTest src/com/campus/shop/util/PriceUtil.java src/com/campus/shop/model src/com/campus/shop/util
+          timeout: 2
+          max-score: 1
+
+      - name: Task 4 StoreReport
+        id: app
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 4 StoreReport
+          command: ./scripts/run-test.sh AppTest src/com/campus/shop/app/StoreReport.java src/com/campus/shop/model src/com/campus/shop/app/StoreReport.java
+          timeout: 2
+          max-score: 1
+
+      - name: Task 5 Main imports
+        id: imports
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 5 Main imports
+          command: ./scripts/run-test.sh ImportTest src/com/campus/shop/app/Main.java src/com
+          timeout: 2
+          max-score: 1
+
+      - name: Task 6 Run full name
+        id: run
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 6 Run full name
+          command: ./scripts/check-run.sh
+          timeout: 2
+          max-score: 1
+
+      - name: Checklist Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          MODEL_RESULTS: "${{steps.model.outputs.result}}"
+          PUBLIC_RESULTS: "${{steps.public.outputs.result}}"
+          UTIL_RESULTS: "${{steps.util.outputs.result}}"
+          APP_RESULTS: "${{steps.app.outputs.result}}"
+          IMPORTS_RESULTS: "${{steps.imports.outputs.result}}"
+          RUN_RESULTS: "${{steps.run.outputs.result}}"
+        with:
+          runners: model,public,util,app,imports,run
